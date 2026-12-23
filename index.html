@@ -75,7 +75,7 @@ const fmtD=s=>{const m=/^(\d+)-(\d+)-(\d+)/.exec(s||'');return m?`${m[3]}/${m[2]
 const freshOT=()=>({tipo:'ot',id:null,tec:user.nombre,fecha:nowLocal().slice(0,10),suc:'',inv:'',equipo:'',sn:'',puesto:'',t:Array(10).fill(false),ram:'',obs:'',firmaT:user.firma,firmaG:'',gerN:''});
 let ot=LS.get('ot_draft',null)||freshOT();
 const dv=()=>({cant:'',serie:'',cui:'',inv:'',tienda:'',sector:'',obs:''});
-const freshMV=()=>({tipo:'mov',id:null,tec:user.nombre,fecha:nowLocal().slice(0,10),rt:{g4:dv(),ft:dv()},gRetN:'',firmaRet:'',en:{g4:dv(),ft:dv()},gEntN:'',firmaEnt:'',noFt:'',no4g:'',retAT:false,firmaAT:''});
+const freshMV=()=>({tipo:'mov',id:null,tec:user.nombre,fecha:nowLocal().slice(0,10),rt:{g4:dv(),ft:dv()},gRetN:'',firmaRet:'',en:{g4:dv(),ft:dv()},gEntN:'',firmaEnt:'',noFt:'',no4g:'',retAT:'',firmaAT:''});
 let mv=LS.get('mv_draft',null)||freshMV();
 const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
 let dT;const saveDraft=()=>{clearTimeout(dT);dT=setTimeout(()=>{LS.set('rem_draft',cur);LS.set('ot_draft',ot);LS.set('mv_draft',mv)},300)};
@@ -190,12 +190,12 @@ const N='type="number" min="0" inputmode="numeric"',S='autocapitalize="character
 const R=[['cant','Cantidad',N],['serie','Nº serie',S],['cui','CUI',S],['inv','ID Invgate',T],['tienda','Tienda de retiro',T]];
 const E=[['cant','Cantidad',N],['serie','Nº serie',S],['cui','CUI',S],['sector','Sector de instalación',''],['obs','Observación',''],['tienda','Nº de tienda instalación',T]];
 const dev=(sec,k,F)=>`<div class="it"><div class="ith"><b>${MVN[k]}</b></div><div class="g2">${F.map(([n,l,ex])=>f(`${sec}.${k}.${n}`,l,ex)).join('')}</div></div>`;
-const sel=(p,l)=>`<label>${l}<select data-p="${p}">${['','Sí','No'].map(o=>`<option value="${o}" ${v(p)===o?'selected':''}>${o||'—'}</option>`).join('')}</select></label>`;
+const sel=(p,l,O=['','Sí','No'])=>`<label>${l}<select data-p="${p}">${O.map(o=>`<option value="${o}" ${v(p)===o?'selected':''}>${o||'—'}</option>`).join('')}</select></label>`;
 $('#v4').innerHTML=`${mv.id?'<div class="banner">Editando un registro guardado. Al generar el PDF se actualiza.</div>':''}
 <div class="card"><div class="ch"><span class="num">1</span><h2>Datos</h2></div><div class="cb"><div class="g2">${f('tec','Nombre técnico','placeholder="Nombre y apellido"')}<label>Fecha<input type="date" data-p="fecha" value="${esc(mv.fecha)}"></label></div></div></div>
 <div class="card"><div class="ch"><span class="num">2</span><h2>Movimiento de retiro</h2></div><div class="cb">${dev('rt','g4',R)}${dev('rt','ft',R)}${f('gRetN','Aclaración gerente tienda de retiro','placeholder="Nombre y apellido"')}${sigBox('RET','mv')}</div></div>
 <div class="card"><div class="ch"><span class="num">3</span><h2>Movimiento de entrada</h2></div><div class="cb">${dev('en','g4',E)}${dev('en','ft',E)}${f('gEntN','Aclaración gerente tienda de entrada','placeholder="Nombre y apellido"')}${sigBox('ENT','mv')}</div></div>
-<div class="card"><div class="ch"><span class="num">4</span><h2>Observación</h2></div><div class="cb"><p class="note" style="margin:0 0 10px">¿No se utilizó el dispositivo?</p><div class="g2">${sel('noFt','Fortinet')}${sel('no4g','4G')}</div><label class="tkl" style="margin:4px 0 14px"><input type="checkbox" data-p="retAT" ${mv.retAT?'checked':''}><span><b>Se retornó al AT</b></span></label><label>Firma Gte Retorno AT</label>${sigBox('AT','mv')}</div></div>
+<div class="card"><div class="ch"><span class="num">4</span><h2>Observación</h2></div><div class="cb"><p class="note" style="margin:0 0 10px">¿No se utilizó el dispositivo?</p><div class="g2">${sel('noFt','Fortinet')}${sel('no4g','4G')}</div><div style="margin-top:4px">${sel('retAT','Se retornó al AT',['','Ecorp','Estomba'])}</div><label>Firma Gte Retorno AT</label>${sigBox('AT','mv')}</div></div>
 <div class="card"><div class="cb"><div class="row" style="margin:0"><button class="ob" id="nuevoM" style="flex:0 0 auto">+ Nuevo registro</button><button class="sm" id="vaciarM" style="padding:12px 16px;font-size:16px">Vaciar</button></div></div></div>`;
 paintSigs();$('#nuevoM').onclick=e=>tap2(e.target,'¿Seguro? Tocá de nuevo',()=>{mv=freshMV();LS.set('mv_draft',mv);renderMV();scrollTo(0,0)});
 $('#vaciarM').onclick=e=>tap2(e.target,'¿Seguro? Tocá de nuevo',()=>{mv={...freshMV(),id:mv.id,tec:mv.tec};saveDraft();renderMV()})}
@@ -218,7 +218,7 @@ sg(140,r.firmaEnt,r.gEntN,'Gerente tienda de Entrada.');
 d.setFont('helvetica','bold');d.setFontSize(10);d.text('Observación:',25,160);d.setFont('helvetica','normal');d.text('¿No se utilizó el dispositivo?',52,160);
 const yn=(x,l,dv,w,val)=>{d.rect(x,154,w,8.5);d.line(x+dv,154,x+dv,162.5);d.setFont('helvetica','bold');d.setFontSize(9);d.text(l,x+2,159.6);const cx=(2*x+dv+w)/2+1.2;d.text('Si',cx-6.5,159.6);d.text('/',cx-2.3,159.6);d.text('No',cx+.2,159.6);if(val)d.ellipse(val==='Sí'?cx-5.3:cx+2.2,158.5,2.5,2.8)};
 yn(113,'Fortinet',15.5,40,r.noFt);yn(157,'4G',9,30,r.no4g);
-d.setFont('helvetica','normal');d.setFontSize(10);d.text('Se retorno al AT (',190,160);const w=d.getTextWidth('Se retorno al AT (');d.text(')',190+w+9,160);if(r.retAT){d.setFont('helvetica','bold');d.text('X',190+w+3.3,160)}
+d.setFont('helvetica','normal');d.setFontSize(10);d.text('Se retorno al AT (',190,160);const w=d.getTextWidth('Se retorno al AT ('),at=typeof r.retAT==='string'?r.retAT:'';d.setFont('helvetica','bold');d.text(at,190+w+1.5,160);const w2=at?d.getTextWidth(at)+3:9;d.setFont('helvetica','normal');d.text(')',190+w+w2,160)
 d.setFont('helvetica','bold');d.text('Firma Gte Retorno AT:',27,178);if(r.firmaAT)d.addImage(r.firmaAT,'PNG',70,169,34,13.4);return d}
 async function genMV(){if(![...Object.values(mv.rt),...Object.values(mv.en)].some(x=>x.cant||x.serie||x.cui)){toast('Cargá al menos un movimiento');return}const wasNew=!mv.id;if(!mv.id)mv.id=Date.now();const r=JSON.parse(JSON.stringify(mv));r.tipo='mov';r.savedAt=Date.now();const i=hist.findIndex(h=>h.id===r.id);if(i>=0)hist[i]=r;else hist.unshift(r);if(!LS.set('rem_hist',hist))toast('Memoria del dispositivo llena: borrá registros viejos');LS.set('mv_draft',mv);updTabs();if(wasNew)renderMV();await outPdf(r)}
 
